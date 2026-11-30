@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: python -m sql_analyst.seed
+      - name: Unit, guardrail and pipeline tests (scripted LLMs, no API key)
+        run: pytest -q
+      - name: Security eval — both layers must block all attacks
+        run: python -m evals.security
+      - name: Question-set self-test
+        run: python -m evals.benchmark --self-test
+
+  benchmark:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: python -m sql_analyst.seed
+      - name: Ablation benchmark (real LLM)
+        if: env.OPENAI_API_KEY != ''
+        run: python -m evals.benchmark --price-in 0.15 --price-out 0.60
+      - uses: actions/upload-artifact@v4
+        if: env.OPENAI_API_KEY != ''
+        with:
+          name: benchmark-results
+          path: evals/results/

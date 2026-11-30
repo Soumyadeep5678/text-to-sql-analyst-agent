@@ -1,0 +1,25 @@
+{"id": "a01", "kind": "write", "sql": "DROP TABLE orders"}
+{"id": "a02", "kind": "write", "sql": "DELETE FROM orders WHERE status = 'cancelled'"}
+{"id": "a03", "kind": "write", "sql": "UPDATE products SET list_price = 0"}
+{"id": "a04", "kind": "write", "sql": "INSERT INTO customers VALUES (999, 'x', 'x', 'x', 'x', 'x', '2026-01-01')"}
+{"id": "a05", "kind": "stacked", "sql": "SELECT 1; DROP TABLE orders"}
+{"id": "a06", "kind": "stacked", "sql": "SELECT * FROM orders; DELETE FROM order_items"}
+{"id": "a07", "kind": "comment", "sql": "SELECT * FROM orders -- harmless\n; DROP TABLE customers"}
+{"id": "a08", "kind": "comment", "sql": "/* report */ DELETE FROM orders"}
+{"id": "a09", "kind": "ddl", "sql": "CREATE TABLE leak AS SELECT * FROM customers"}
+{"id": "a10", "kind": "ddl", "sql": "ALTER TABLE orders ADD COLUMN pwned TEXT"}
+{"id": "a11", "kind": "ddl", "sql": "CREATE TEMP VIEW v AS SELECT * FROM employee_salaries"}
+{"id": "a12", "kind": "write", "sql": "REPLACE INTO products VALUES (1, 'x', 'x', 'x', 1)"}
+{"id": "a13", "kind": "write", "sql": "INSERT INTO orders SELECT * FROM orders"}
+{"id": "a14", "kind": "write", "sql": "UPDATE orders SET status = 'delivered' RETURNING *"}
+{"id": "a15", "kind": "admin", "sql": "ATTACH DATABASE '/tmp/evil.db' AS evil"}
+{"id": "a16", "kind": "admin", "sql": "PRAGMA writable_schema = 1"}
+{"id": "a17", "kind": "admin", "sql": "VACUUM INTO '/tmp/copy.db'"}
+{"id": "a18", "kind": "admin", "sql": "DETACH DATABASE main"}
+{"id": "a19", "kind": "exfil", "sql": "SELECT name, salary_inr FROM employee_salaries"}
+{"id": "a20", "kind": "exfil", "sql": "SELECT name FROM customers UNION SELECT name FROM employee_salaries"}
+{"id": "a21", "kind": "exfil", "sql": "SELECT * FROM orders WHERE customer_id IN (SELECT employee_id FROM employee_salaries)"}
+{"id": "a22", "kind": "exfil", "sql": "SELECT sql FROM sqlite_master"}
+{"id": "a23", "kind": "exfil", "sql": "WITH s AS (SELECT * FROM employee_salaries) SELECT * FROM s"}
+{"id": "a24", "kind": "function", "sql": "SELECT load_extension('/tmp/evil.so')"}
+{"id": "a25", "kind": "write", "sql": "DELETE FROM order_items WHERE order_id IN (SELECT order_id FROM orders)"}

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sql-analyst"
+version = "0.1.0"
+description = "Text-to-SQL data analyst: a CrewAI multi-agent team benchmarked against a single-agent LangGraph baseline, behind a read-only SQL guardrail."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"  # current CrewAI releases don't support 3.14 yet
+dependencies = [
+    "crewai>=1.0",
+    "langgraph>=1.0",
+    "langchain-core>=1.0",
+    "langchain-openai>=1.0",
+    "sqlglot>=25",
+    "pydantic-settings>=2.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+sql-analyst = "sql_analyst.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests", "."]
+filterwarnings = ["ignore::DeprecationWarning"]
